@@ -51,7 +51,7 @@ struct ContinueWatchingCard: View {
             }
         }
         .fullScreenCover(item: $playbackTarget) { target in
-            VideoPlayerView(item: target.item, startTicks: target.startTicks)
+            VideoPlayerView(target: target)
                 .ignoresSafeArea()
         }
     }

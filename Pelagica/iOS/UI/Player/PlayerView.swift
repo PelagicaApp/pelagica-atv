@@ -22,8 +22,8 @@ struct PlayerView: View {
     private static let dismissDistance: CGFloat = 120
     private static let dismissPredictedDistance: CGFloat = 320
 
-    init(item: BaseItemDto, startTicks: Int = 0) {
-        _session = StateObject(wrappedValue: PlaybackSession(item: item, startTicks: startTicks))
+    init(target: PlaybackTarget) {
+        _session = StateObject(wrappedValue: PlaybackSession(item: target.item, startTicks: target.startTicks, queue: target.queue, queueIndex: target.queueIndex))
     }
 
     var body: some View {
@@ -189,7 +189,7 @@ enum PlayerDisplayMode: String, CaseIterable {
 extension View {
     func playerCover(_ target: Binding<PlaybackTarget?>) -> some View {
         fullScreenCover(item: target) { target in
-            PlayerView(item: target.item, startTicks: target.startTicks)
+            PlayerView(target: target)
         }
         .onChange(of: target.wrappedValue == nil) { _, isNil in
             if isNil { OrientationLock.set(.portrait) }

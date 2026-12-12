@@ -288,7 +288,7 @@ final class HomeModel: ObservableObject {
             }
     }
 
-    private static let supportedLibraryCollectionTypes: Set<CollectionType> = [.movies, .tvshows, .boxsets, .musicvideos]
+    private static let supportedLibraryCollectionTypes: Set<CollectionType> = [.movies, .tvshows, .boxsets, .musicvideos, .playlists]
 
     private func fetchLibraries(client: JellyfinClient) async -> [BaseItemDto] {
         guard let userID = appState?.currentUser?.id else { return [] }

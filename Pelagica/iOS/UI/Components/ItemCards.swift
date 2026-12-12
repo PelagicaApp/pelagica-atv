@@ -16,13 +16,16 @@ struct PosterCard: View {
     var detailText: String?
     var similarity: Double?
 
+    @State private var playlistCandidate: BaseItemDto?
+
+    private var posterAspectRatio: CGFloat { item.type == .playlist ? 1 : 2.0 / 3.0 }
     private var scaledWidth: CGFloat? { width.map { $0 * CardMetrics.scale(sizeClass) } }
 
     var body: some View {
         NavigationLink(value: ItemDetailRoute(item: item)) {
             VStack(alignment: .leading, spacing: 6) {
                 RemoteImage(url: imageURL)
-                    .aspectRatio(2.0 / 3.0, contentMode: .fit)
+                    .aspectRatio(posterAspectRatio, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     .overlay(alignment: .topLeading) {
                         if let similarity { SimilarityBadge(similarity: similarity) }
@@ -41,6 +44,8 @@ struct PosterCard: View {
             .frame(width: scaledWidth)
         }
         .buttonStyle(.plain)
+        .contextMenu { AddToPlaylistButton(item: item, candidate: $playlistCandidate) }
+        .addToPlaylistSheet($playlistCandidate)
     }
 
     private var year: String {
@@ -49,7 +54,7 @@ struct PosterCard: View {
 
     private var imageURL: URL? {
         let pixelWidth = Int(((scaledWidth ?? 270) * displayScale).rounded())
-        return ItemImages.url(ItemImages.primary(item), client: appState.client, width: pixelWidth, height: pixelWidth * 3 / 2)
+        return ItemImages.url(ItemImages.primary(item), client: appState.client, width: pixelWidth, height: Int(CGFloat(pixelWidth) / posterAspectRatio))
     }
 }
 
@@ -67,6 +72,8 @@ struct LandscapeCard: View {
     /// `nil` fills the available width, for grids.
     var width: CGFloat? = 260
     var onTap: (() -> Void)?
+
+    @State private var playlistCandidate: BaseItemDto?
 
     private var scaledWidth: CGFloat? { width.map { $0 * CardMetrics.landscapeScale(sizeClass) } }
 
@@ -89,7 +96,9 @@ struct LandscapeCard: View {
                     Label(item.seriesName ?? item.name ?? i18n.t("no_title"), systemImage: "info.circle")
                 }
             }
+            AddToPlaylistButton(item: item, candidate: $playlistCandidate)
         }
+        .addToPlaylistSheet($playlistCandidate)
     }
 
     private var content: some View {
@@ -160,15 +169,5 @@ struct SimilarityBadge: View {
             .padding(.vertical, 3)
             .background(.black.opacity(0.7), in: Capsule())
             .padding(6)
-    }
-}
-
-extension BaseItemDto {
-    var playbackProgress: Double? {
-        guard
-            let runtime = runTimeTicks, runtime > 0,
-            let position = userData?.playbackPositionTicks, position > 0
-        else { return nil }
-        return min(max(Double(position) / Double(runtime), 0), 1)
     }
 }

@@ -26,6 +26,7 @@ struct ItemDetailHeroSection: View {
     let onToggleWatchlist: () -> Void
     let onToggleFavorite: () -> Void
     let onTogglePlayed: () -> Void
+    @Binding var playlistCandidate: BaseItemDto?
     var seerrRoute: SeerrItemRoute?
 
     var body: some View {
@@ -226,6 +227,11 @@ struct ItemDetailHeroSection: View {
                 }
                 .buttonStyle(DetailActionButtonStyle(emphasis: .secondary))
                 .disabled(isTogglingPlayed)
+            }
+
+            if item.canAddToPlaylist {
+                AddToPlaylistButton(item: item, candidate: $playlistCandidate)
+                    .buttonStyle(DetailActionButtonStyle(emphasis: .secondary))
             }
 
             if let seerrRoute {

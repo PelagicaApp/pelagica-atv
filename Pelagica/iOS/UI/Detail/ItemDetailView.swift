@@ -15,6 +15,7 @@ struct ItemDetailView: View {
 
     @StateObject private var model: ItemDetailModel
     @State private var isOverviewExpanded = false
+    @State private var playlistCandidate: BaseItemDto?
 
     init(item: BaseItemDto) {
         _model = StateObject(wrappedValue: ItemDetailModel(item: item))
@@ -94,6 +95,7 @@ struct ItemDetailView: View {
         }
         .onDisappear { model.stopThemeSong() }
         .playerCover($model.playbackTarget)
+        .addToPlaylistSheet($playlistCandidate)
         .onChange(of: model.playbackTarget == nil) { wasNilBefore, isNilNow in
             guard isNilNow, !wasNilBefore else { return }
             Task { await model.playbackEnded() }
@@ -195,6 +197,11 @@ struct ItemDetailView: View {
                     )
                     .disabled(model.isTogglingPlayed)
                 }
+                if item.canAddToPlaylist {
+                    actionButton(i18n.t("item:add_to_playlist"), systemImage: "text.badge.plus") {
+                        playlistCandidate = item
+                    }
+                }
                 if let seerrRoute = model.seerrRoute {
                     NavigationLink(value: seerrRoute) {
                         actionLabel(i18n.t("seerr:seerr_button_label"), systemImage: "arrow.down.circle")
@@ -253,6 +260,7 @@ struct ItemDetailView: View {
 
 private struct EpisodesSection: View {
     @ObservedObject var model: ItemDetailModel
+    @State private var playlistCandidate: BaseItemDto?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -273,7 +281,7 @@ private struct EpisodesSection: View {
 
             LazyVStack(spacing: 14) {
                 ForEach(model.episodes, id: \.id) { episode in
-                    EpisodeRow(episode: episode, model: model)
+                    EpisodeRow(episode: episode, model: model, playlistCandidate: $playlistCandidate)
                 }
             }
             .padding(.horizontal)
@@ -282,6 +290,7 @@ private struct EpisodesSection: View {
             guard let seasonID = model.selectedSeasonID else { return }
             await model.loadEpisodes(seasonID: seasonID)
         }
+        .addToPlaylistSheet($playlistCandidate)
     }
 }
 
@@ -290,6 +299,7 @@ private struct EpisodeRow: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let episode: BaseItemDto
     let model: ItemDetailModel
+    @Binding var playlistCandidate: BaseItemDto?
 
     var body: some View {
         Button {
@@ -346,6 +356,7 @@ private struct EpisodeRow: View {
                     Label(i18n.t("item:mark_as_played"), systemImage: "checkmark.circle")
                 }
             }
+            AddToPlaylistButton(item: episode, candidate: $playlistCandidate)
         }
     }
 }

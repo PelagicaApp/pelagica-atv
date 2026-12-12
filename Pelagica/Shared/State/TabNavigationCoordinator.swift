@@ -49,7 +49,9 @@ final class TabNavigationCoordinator: ObservableObject {
             pendingSearchQuery = query
 
         case .item(let id):
-            push(ItemDetailRoute(item: BaseItemDto(id: id)))
+            // The type decides which page opens, so look the item up first
+            let item = await fetchItem(id, appState: appState) ?? BaseItemDto(id: id)
+            push(ItemDetailRoute(item: item))
 
         case .person(let id):
             push(PersonDetailRoute(id: id, name: nil))

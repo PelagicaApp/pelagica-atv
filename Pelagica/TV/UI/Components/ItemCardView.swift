@@ -21,9 +21,13 @@ struct ItemCard: View {
     var similarity: Double?
 
     private let cornerRadius: CGFloat = 16
-    private var posterAspectRatio: CGFloat { useThumb || item.playsDirectly ? 16.0 / 9.0 : 2.0 / 3.0 }
+    private var posterAspectRatio: CGFloat {
+        if item.type == .playlist { return 1 }
+        return useThumb || item.playsDirectly ? 16.0 / 9.0 : 2.0 / 3.0
+    }
 
     @State private var measuredWidth: CGFloat?
+    @State private var playlistCandidate: BaseItemDto?
     @FocusState private var isFocused: Bool
     
     var body: some View {
@@ -50,6 +54,8 @@ struct ItemCard: View {
             }
             .buttonStyle(.card)
             .focused($isFocused)
+            .contextMenu { AddToPlaylistButton(item: item, candidate: $playlistCandidate) }
+            .addToPlaylistSheet($playlistCandidate)
             
             VStack(alignment: .leading, spacing: 10) {
                 Text(item.name ?? i18n.t("no_title"))

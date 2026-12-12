@@ -31,6 +31,9 @@ final class PlaybackSession: ObservableObject {
     @Published private(set) var versions: [MediaSourceInfo] = []
 
     private let initialItemID: String?
+    private let queue: [BaseItemDto]
+    private let initialQueueIndex: Int
+    private var queueIndex: Int
     private let startTicks: Int
     private var playMethod: PlayMethod = .directPlay
     private var burnedInSubtitleStreamIndex: Int?
@@ -42,9 +45,12 @@ final class PlaybackSession: ObservableObject {
     private var appState: AppState?
     private var subtitleStyleStore: SubtitleStyleStore?
 
-    init(item: BaseItemDto, startTicks: Int = 0) {
+    init(item: BaseItemDto, startTicks: Int = 0, queue: [BaseItemDto] = [], queueIndex: Int = 0) {
         currentItem = item
         initialItemID = item.id
+        self.queue = queue
+        self.queueIndex = queueIndex
+        initialQueueIndex = queueIndex
         self.startTicks = startTicks
     }
 
@@ -73,7 +79,7 @@ final class PlaybackSession: ObservableObject {
         burnedInSubtitleStreamIndex = nil
         versions = []
         controller.setNowPlayingArtwork(nil)
-        let ticks = currentItem.id == initialItemID ? startTicks : 0
+        let ticks = currentItem.id == initialItemID && queueIndex == initialQueueIndex ? startTicks : 0
         async let playback: Void = resolvePlayback(atTicks: ticks, applyServerDefaults: true)
         async let segments: Void = fetchSkippableSegments()
         async let artwork: Void = loadNowPlayingArtwork()
@@ -130,7 +136,7 @@ final class PlaybackSession: ObservableObject {
         reportStopped(seconds: controller.currentSeconds)
         activeItemID = nil
         Task {
-            if let next = await fetchNextEpisode() {
+            if let next = await fetchNextItem() {
                 currentItem = next
             } else {
                 isFinished = true
@@ -155,6 +161,18 @@ final class PlaybackSession: ObservableObject {
                 mediaSourceID: currentMediaSourceID
             )
         }
+    }
+
+    private func fetchNextItem() async -> BaseItemDto? {
+        queue.isEmpty ? await fetchNextEpisode() : nextQueuedItem()
+    }
+
+    private func nextQueuedItem() -> BaseItemDto? {
+        while queueIndex + 1 < queue.count {
+            queueIndex += 1
+            if queue[queueIndex].id != currentItem.id { return queue[queueIndex] }
+        }
+        return nil
     }
 
     private func fetchNextEpisode() async -> BaseItemDto? {

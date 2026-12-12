@@ -39,7 +39,7 @@ struct MainView: View {
                 }
                 .id(languageOverride)
                 .fullScreenCover(item: $navigationCoordinator.playbackTarget) { target in
-                    VideoPlayerView(item: target.item, startTicks: target.startTicks)
+                    VideoPlayerView(target: target)
                         .ignoresSafeArea()
                 }
                 .onChange(of: appState.pendingDeepLink, initial: true) { _, link in

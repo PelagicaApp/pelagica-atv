@@ -13,8 +13,8 @@ struct VideoPlayerView: View {
 
     @StateObject private var session: PlaybackSession
 
-    init(item: BaseItemDto, startTicks: Int = 0) {
-        _session = StateObject(wrappedValue: PlaybackSession(item: item, startTicks: startTicks))
+    init(target: PlaybackTarget) {
+        _session = StateObject(wrappedValue: PlaybackSession(item: target.item, startTicks: target.startTicks, queue: target.queue, queueIndex: target.queueIndex))
     }
 
     var body: some View {

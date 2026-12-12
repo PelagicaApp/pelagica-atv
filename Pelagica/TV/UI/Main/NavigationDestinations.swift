@@ -3,6 +3,7 @@
 //  Pelagica
 //
 
+import JellyfinAPI
 import SwiftUI
 
 extension View {
@@ -10,7 +11,11 @@ extension View {
     func pelagicaDestinations() -> some View {
         self
             .navigationDestination(for: ItemDetailRoute.self) { route in
-                ItemDetailView(item: route.item)
+                if route.item.type == .playlist {
+                    PlaylistDetailView(playlist: route.item)
+                } else {
+                    ItemDetailView(item: route.item)
+                }
             }
             .navigationDestination(for: PersonDetailRoute.self) { route in
                 PersonDetailView(route: route)

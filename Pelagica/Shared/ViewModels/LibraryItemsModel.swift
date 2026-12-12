@@ -113,6 +113,10 @@ final class LibraryItemsModel: ObservableObject {
             case .musicvideos:
                 parameters.isRecursive = true
                 parameters.includeItemTypes = [.musicVideo]
+            case .playlists:
+                parameters.isRecursive = true
+                parameters.includeItemTypes = [.playlist]
+                parameters.mediaTypes = [.video]
             default:
                 parameters.isRecursive = false
             }
